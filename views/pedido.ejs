@@ -1,0 +1,86 @@
+<%- include('partials/topo', { titulo }) %>
+
+<div class="pedido" data-codigo="<%= pedido.codigo %>" data-status="<%= pedido.status %>">
+  <% if (aviso) { %>
+    <div class="aviso-erro" role="alert"><%= aviso %></div>
+  <% } %>
+
+  <div class="pedido-status status-<%= pedido.status %>" aria-live="polite" id="status-pedido">
+    <span class="pedido-status-rotulo"><%= statusView.rotulo %></span>
+    <span class="pedido-status-descricao"><%= statusView.descricao %></span>
+  </div>
+
+  <% if (pedido.status === 'pendente' && pedido.pixCode) { %>
+    <section class="pix">
+      <% if (qrCodeDataUrl) { %>
+        <img class="pix-qr" src="<%= qrCodeDataUrl %>" alt="QR Code da cobrança PIX" width="256" height="256">
+      <% } %>
+      <div class="pix-copia">
+        <label class="campo-rotulo" for="pix-codigo">PIX copia e cola</label>
+        <div class="pix-linha">
+          <input id="pix-codigo" class="codigo-pix" type="text" readonly value="<%= pedido.pixCode %>">
+          <button type="button" class="botao botao-contorno" id="botao-copiar">Copiar</button>
+        </div>
+        <p class="pix-status" id="copiar-status" aria-live="polite"></p>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="pedido-detalhes">
+    <h1 class="titulo-pagina-menor">Pedido</h1>
+    <dl class="pedido-meta">
+      <div>
+        <dt>Código</dt>
+        <dd><code><%= pedido.codigo %></code></dd>
+      </div>
+      <div>
+        <dt>Cliente</dt>
+        <dd><%= pedido.clienteNome %></dd>
+      </div>
+    </dl>
+
+    <table class="pedido-itens">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th class="num">Qtd.</th>
+          <th class="num">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% pedido.itens.forEach((item) => { %>
+          <tr>
+            <td><%= item.nome %></td>
+            <td class="num"><%= item.quantidade %></td>
+            <td class="num"><%= formatarReais(item.subtotalCentavos) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="2">Total</th>
+          <td class="num"><%= formatarReais(pedido.totalCentavos) %></td>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <% if (acoes.length > 0) { %>
+    <section class="sandbox">
+      <h2 class="sandbox-titulo">Área de testes (sandbox)</h2>
+      <p>No staging do gateway, nenhum PIX é pago de verdade. Use as ações abaixo para simular o resultado:</p>
+      <div class="sandbox-acoes">
+        <% acoes.forEach((acao) => { %>
+          <form method="post" action="/pedidos/<%= pedido.codigo %>/simular">
+            <input type="hidden" name="acao" value="<%= acao.acao %>">
+            <button type="submit" class="<%= acao.classe %>"><%= acao.rotulo %></button>
+          </form>
+        <% }) %>
+      </div>
+    </section>
+  <% } %>
+
+  <p class="pedido-voltar"><a href="/">← Voltar para a loja</a></p>
+</div>
+
+<%- include('partials/rodape', { scripts: ['/js/pedido.js'] }) %>

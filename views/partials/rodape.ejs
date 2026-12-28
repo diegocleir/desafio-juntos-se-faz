@@ -1,0 +1,12 @@
+    </main>
+    <footer class="rodape">
+      <p>
+        Empório Juntos é uma loja de demonstração. Pagamentos processados em
+        ambiente de testes (sandbox) do gateway Juntos Se Faz — nenhum valor é cobrado de verdade.
+      </p>
+    </footer>
+    <% (scripts ?? []).forEach((script) => { %>
+      <script src="<%= script %>" defer></script>
+    <% }) %>
+  </body>
+</html>

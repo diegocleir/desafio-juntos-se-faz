@@ -1,0 +1,120 @@
+<%- include('partials/topo', { titulo }) %>
+
+<h1 class="titulo-pagina">Finalizar compra</h1>
+
+<% if (Object.keys(erros).length > 0) { %>
+  <div class="aviso-erro" role="alert">
+    <strong>Revise os campos destacados</strong> para gerar a cobrança PIX.
+  </div>
+<% } %>
+
+<div class="checkout-grade">
+  <form
+    id="form-checkout"
+    class="formulario"
+    method="post"
+    action="/checkout"
+    data-produto-id="<%= produto.id %>"
+    data-preco-centavos="<%= produto.precoCentavos %>"
+  >
+    <input type="hidden" name="itens[0][produtoId]" value="<%= produto.id %>">
+
+    <fieldset>
+      <legend>Seus dados</legend>
+
+      <label class="campo">
+        <span class="campo-rotulo">Nome completo</span>
+        <input
+          type="text"
+          name="cliente[nome]"
+          autocomplete="name"
+          required
+          minlength="3"
+          maxlength="120"
+          value="<%= valores.cliente?.nome ?? '' %>"
+          aria-describedby="erro-nome"
+        >
+        <span class="campo-erro" id="erro-nome" data-campo="nome"><%= erros.nome ?? '' %></span>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">E-mail</span>
+        <input
+          type="email"
+          name="cliente[email]"
+          autocomplete="email"
+          required
+          maxlength="254"
+          value="<%= valores.cliente?.email ?? '' %>"
+          aria-describedby="erro-email"
+        >
+        <span class="campo-erro" id="erro-email" data-campo="email"><%= erros.email ?? '' %></span>
+      </label>
+
+      <label class="campo">
+        <span class="campo-rotulo">CPF</span>
+        <input
+          type="text"
+          name="cliente[cpf]"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="000.000.000-00"
+          required
+          value="<%= valores.cliente?.cpf ?? '' %>"
+          aria-describedby="erro-cpf"
+        >
+        <span class="campo-erro" id="erro-cpf" data-campo="cpf"><%= erros.cpf ?? '' %></span>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Quantidade</legend>
+
+      <label class="campo campo-quantidade">
+        <span class="campo-rotulo">Unidades de “<%= produto.nome %>”</span>
+        <input
+          type="number"
+          name="itens[0][quantidade]"
+          id="campo-quantidade"
+          min="1"
+          max="10"
+          step="1"
+          required
+          value="<%= valores.itens?.[0]?.quantidade ?? 1 %>"
+          aria-describedby="erro-itens"
+        >
+        <span class="campo-erro" id="erro-itens" data-campo="itens"><%= erros.itens ?? '' %></span>
+      </label>
+    </fieldset>
+
+    <div class="aviso-erro aviso-erro-js" id="erro-geral" role="alert" hidden></div>
+
+    <button type="submit" class="botao botao-grande" id="botao-comprar">
+      Gerar cobrança PIX
+    </button>
+  </form>
+
+  <aside class="resumo" aria-label="Resumo do pedido">
+    <h2 class="resumo-titulo">Resumo</h2>
+    <div class="resumo-produto">
+      <span class="resumo-emoji" aria-hidden="true"><%= produto.emoji %></span>
+      <div>
+        <p class="resumo-nome"><%= produto.nome %></p>
+        <p class="resumo-descricao"><%= produto.descricao %></p>
+      </div>
+    </div>
+    <dl class="resumo-valores">
+      <div>
+        <dt>Unitário</dt>
+        <dd><%= formatarReais(produto.precoCentavos) %></dd>
+      </div>
+      <div class="resumo-total">
+        <dt>Total</dt>
+        <dd id="total-checkout"><%= formatarReais(produto.precoCentavos) %></dd>
+      </div>
+    </dl>
+    <p class="resumo-nota">Pagamento único via PIX, em ambiente de testes.</p>
+  </aside>
+</div>
+
+<%- include('partials/rodape', { scripts: ['/js/checkout.js'] }) %>

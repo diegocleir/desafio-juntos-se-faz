@@ -1,0 +1,29 @@
+<%- include('partials/topo', { titulo }) %>
+
+<section class="heroi">
+  <h1>Do pequeno produtor,<br>direto pra sua mesa.</h1>
+  <p>
+    Uma pequena seleção de produtos artesanais. Pedido em um minuto,
+    pagamento com PIX.
+  </p>
+</section>
+
+<% if (produtos.length === 0) { %>
+  <p class="vazio">Ainda não temos produtos por aqui. Volte em breve!</p>
+<% } else { %>
+  <ul class="grade-produtos">
+    <% produtos.forEach((produto) => { %>
+      <li class="cartao">
+        <span class="cartao-ilustracao" aria-hidden="true"><%= produto.emoji %></span>
+        <h2 class="cartao-nome"><%= produto.nome %></h2>
+        <p class="cartao-descricao"><%= produto.descricao %></p>
+        <div class="cartao-rodape">
+          <span class="preco"><%= formatarReais(produto.precoCentavos) %></span>
+          <a class="botao" href="/checkout?produto=<%= produto.id %>">Comprar</a>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+<% } %>
+
+<%- include('partials/rodape', { scripts: [] }) %>
