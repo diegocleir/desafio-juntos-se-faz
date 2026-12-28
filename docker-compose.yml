@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: loja
+      POSTGRES_USER: loja
+      POSTGRES_PASSWORD: loja
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loja -d loja"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://loja:loja@db:5432/loja
+      GATEWAY_BASE_URL: ${GATEWAY_BASE_URL:-https://www.juntosefaz.com.br/gateway/api/v1}
+      GATEWAY_TOKEN: ${GATEWAY_TOKEN:-}
+      GATEWAY_MODO: ${GATEWAY_MODO:-}
+      SIMULACAO_ATIVA: ${SIMULACAO_ATIVA:-true}
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

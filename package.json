@@ -1,0 +1,27 @@
+{
+  "name": "loja-juntos-se-faz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desafio técnico — loja virtual com checkout PIX integrado ao gateway Juntos Se Faz (staging)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "migrate": "node src/db/migrar.js",
+    "test": "node --test 'tests/**/*.test.js'"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.16.3",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.3"
+  }
+}
